@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Scramble - Unit 1: Life Stories We Admire</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* Form Đăng nhập */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"] {
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Màn hình Game */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 12px;
+        }
+
+        .meaning-box {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 1rem;
+            color: #1e40af;
+        }
+
+        /* Khu vực từ đang ghép (Target Slots) */
+        .target-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            min-height: 60px;
+            padding: 10px;
+            background-color: #f9fafb;
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            align-items: center;
+        }
+
+        /* Khu vực các chữ cái xáo trộn (Source Letters) */
+        .source-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            min-height: 60px;
+            padding: 10px;
+            align-items: center;
+        }
+
+        .letter-tile {
+            width: 42px;
+            height: 42px;
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.15s ease;
+        }
+
+        .letter-tile:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .letter-tile.selected {
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+            color: #94a3b8;
+            cursor: default;
+            transform: none;
+        }
+
+        .letter-tile.target-tile {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .feedback-text {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-height: 24px;
+        }
+
+        .feedback-text.correct { color: var(--success-color); }
+        .feedback-text.incorrect { color: var(--error-color); }
+
+        /* Màn hình Tổng kết */
+        .result-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- MÀN HÌNH 1: ĐĂNG NHẬP -->
+        <div id="login-screen" class="screen active">
+            <h2>Word Scramble</h2>
+            <p class="subtitle">Unit 1: Life Stories We Admire (Lớp 12)</p>
+            <div class="form-group">
+                <label for="fullname">Họ và tên học sinh:</label>
+                <input type="text" id="fullname" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="classname">Lớp:</label>
+                <input type="text" id="classname" placeholder="Ví dụ: 12A1" autocomplete="off">
+            </div>
+            <button id="start-btn">Bắt đầu chơi</button>
+        </div>
+
+        <!-- MÀN HÌNH 2: TRÒ CHƠI -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <span id="progress-indicator">Từ: 1 / 10</span>
+                <span id="score-indicator">Điểm: 0</span>
+            </div>
+
+            <div class="meaning-box" id="word-meaning">
+                Đang tải định nghĩa...
+            </div>
+
+            <div style="font-size: 0.85rem; color: #6b7280; text-align: center;">Chạm vào chữ cái để xếp từ:</div>
+            
+            <div class="target-container" id="target-container"></div>
+            <div class="source-container" id="source-container"></div>
+
+            <div class="feedback-text" id="feedback-text"></div>
+            <button id="submit-word-btn" style="display: none;">Kiểm tra từ</button>
+        </div>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ & NỘP ĐIỂM -->
+        <div id="result-screen" class="screen">
+            <div class="result-card">
+                <h2>Hoàn thành!</h2>
+                <div class="score-display" id="final-score">0 / 10</div>
+                <p id="submission-status" style="font-style: italic; color: #6b7280;">Đang gửi điểm...</p>
+                <button id="restart-btn" style="background-color: #6b7280; display: none;">Chơi lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyGaR2WfrVRYikLhVN_eMconPM70-7YjXKdjeQDYjQHrqn5JQzSw_t7j6UujDMAxZwHNw/exec";
+
+        const vocabList = [
+            { word: "attend", meaning: "Tham gia, theo học" },
+            { word: "achievement", meaning: "Thành tựu, thành tích" },
+            { word: "admire", meaning: "Ngưỡng mộ, khâm phục" },
+            { word: "childhood", meaning: "Thời thơ ấu" },
+            { word: "marriage", meaning: "Hôn nhân" },
+            { word: "adopt", meaning: "Nhận nuôi / Áp dụng" },
+            { word: "drop out", meaning: "Bỏ học giữa chừng" },
+            { word: "pass away", meaning: "Qua đời, từ trần" },
+            { word: "genius", meaning: "Thiên tài" },
+            { word: "devote", meaning: "Cống hiến, hiến dâng" }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let studentClass = "";
+        let currentWordObj = {};
+        let shuffledLetters = [];
+        let selectedSlots = [];
+
+        const loginScreen = document.getElementById("login-screen");
+        const gameScreen = document.getElementById("game-screen");
+        const resultScreen = document.getElementById("result-screen");
+        const fullnameInput = document.getElementById("fullname");
+        const classnameInput = document.getElementById("classname");
+        const startBtn = document.getElementById("start-btn");
+
+        startBtn.addEventListener("click", () => {
+            studentName = fullnameInput.value.trim();
+            studentClass = classnameInput.value.trim();
+            if (!studentName || !studentClass) return alert("Vui lòng nhập họ tên và lớp!");
+            loginScreen.classList.remove("active");
+            gameScreen.classList.add("active");
+            loadQuestion();
+        });
+
+        function loadQuestion() {
+            if (currentIndex >= vocabList.length) return endGame();
+            currentWordObj = vocabList[currentIndex];
+            document.getElementById("progress-indicator").innerText = `Từ: ${currentIndex + 1} / ${vocabList.length}`;
+            document.getElementById("score-indicator").innerText = `Điểm: ${score}`;
+            document.getElementById("word-meaning").innerText = `Gợi ý: ${currentWordObj.meaning}`;
+            let rawWord = currentWordObj.word.replace(/\s+/g, '').toLowerCase();
+            shuffledLetters = shuffleString(rawWord);
+            selectedSlots = new Array(rawWord.length).fill(null);
+            renderBoard();
+        }
+
+        function shuffleString(str) {
+            let arr = str.split('');
+            for (let i = arr.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr.map((char, index) => ({ id: index, char: char, used: false }));
+        }
+
+        function renderBoard() {
+            const sourceContainer = document.getElementById("source-container");
+            const targetContainer = document.getElementById("target-container");
+            const submitBtn = document.getElementById("submit-word-btn");
+
+            sourceContainer.innerHTML = "";
+            shuffledLetters.forEach((item, idx) => {
+                const tile = document.createElement("div");
+                tile.className = "letter-tile" + (item.used ? " selected" : "");
+                tile.innerText = item.char.toUpperCase();
+                if (!item.used) tile.onclick = () => selectLetter(idx);
+                sourceContainer.appendChild(tile);
+            });
+
+            targetContainer.innerHTML = "";
+            selectedSlots.forEach((slot, i) => {
+                const tile = document.createElement("div");
+                tile.className = "letter-tile" + (slot ? " target-tile" : "");
+                if (slot) {
+                    tile.innerText = slot.char.toUpperCase();
+                    tile.onclick = () => deselectLetter(i, slot.sourceId);
+                } else {
+                    tile.style.borderStyle = "dashed";
+                }
+                targetContainer.appendChild(tile);
+            });
+            submitBtn.style.display = selectedSlots.every(s => s !== null) ? "block" : "none";
+        }
+
+        function selectLetter(sourceIdx) {
+            let emptyIdx = selectedSlots.indexOf(null);
+            if (emptyIdx !== -1) {
+                shuffledLetters[sourceIdx].used = true;
+                selectedSlots[emptyIdx] = { char: shuffledLetters[sourceIdx].char, sourceId: sourceIdx };
+                renderBoard();
+            }
+        }
+
+        function deselectLetter(targetIdx, sourceIdx) {
+            shuffledLetters[sourceIdx].used = false;
+            selectedSlots[targetIdx] = null;
+            renderBoard();
+        }
+
+        document.getElementById("submit-word-btn").addEventListener("click", () => {
+            let formed = selectedSlots.map(s => s.char).join('');
+            if (formed === currentWordObj.word.replace(/\s+/g, '').toLowerCase()) score++;
+            currentIndex++;
+            loadQuestion();
+        });
+
+        function endGame() {
+            gameScreen.classList.remove("active");
+            resultScreen.classList.add("active");
+            document.getElementById("final-score").innerText = `${score} / ${vocabList.length}`;
+            
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: studentName, className: studentClass, score: score })
+            }).then(() => {
+                document.getElementById("submission-status").innerText = "Đã nộp điểm thành công! ✅";
+            });
+        }
+    </script>
+</body>
+</html>
